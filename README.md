@@ -170,3 +170,7 @@ npm run store-assets
 The tests load the real extension and answer every Vinted request with the mock in `test/mock-vinted.mjs`. The mock's response shapes were taken from vinted.de. Nothing touches the real site.
 
 Releasing: [RELEASE.md](RELEASE.md). Store texts: [store/LISTING.md](store/LISTING.md).
+
+## License
+
+MIT, see [LICENSE](LICENSE).
