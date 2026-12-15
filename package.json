@@ -1,6 +1,6 @@
 {
   "name": "relist-button-for-vinted",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "license": "MIT",
   "description": "Browser extension (Chrome + Firefox) that adds a Relist button to your own Vinted items.",

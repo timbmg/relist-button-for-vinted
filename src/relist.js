@@ -19,7 +19,7 @@
 
   if (window.__vintedRelist) return; // already injected in this page
 
-  const VERSION = '1.1.0';
+  const VERSION = '1.1.1';
   const API_BASE = '/api/v2';
   const REFRESH_URL = '/web/api/auth/refresh';
 

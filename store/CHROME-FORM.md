@@ -10,7 +10,7 @@ This follows the dashboard's order. Each file path below is relative to this pro
 
 ## 2. New item
 
-**Items → New item**, then upload `dist/relist-button-for-vinted-1.1.0-chrome.zip`.
+**Items → New item**, then upload `dist/relist-button-for-vinted-<version>-chrome.zip`.
 
 ## 3. Store listing tab
 

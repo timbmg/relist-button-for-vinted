@@ -82,7 +82,7 @@ Then tick all three certifications:
 
 1. **Sign in** at the [Add-on Developer Hub](https://addons.mozilla.org/developers/). Free.
 2. **Submit a New Add-on** → "On this site" (listed), or "On your own" (unlisted: signed for you to install, not shown in the store).
-3. Upload the Firefox zip. Compatibility: Firefox for desktop. The manifest also allows Android (142+), but that hasn't been tested. Untick Android unless you have tried it there.
+3. Upload the Firefox zip. Compatibility: Firefox for desktop only. The manifest declares no Android support because it hasn't been tested there. With Android ticked, AMO asks you on submit to confirm you tested on Firefox for Android. To add Android later, test it first, then add `"gecko_android": { "strict_min_version": "142.0" }` under `browser_specific_settings`.
 4. **Source code?** Answer **No**. The code is plain, readable JavaScript, not minified, bundled or transpiled.
 5. Listing: name, summary and description from `store/LISTING.md` (add the other locales afterwards). Category: Shopping. Support email or website. License. Privacy policy (paste `PRIVACY.md`). Screenshots: the `store/screenshots` images.
 6. **Data collection**: the manifest declares `websiteContent` as required data. Mozilla counts any data handled "outside the add-on or the local browser" as transmitted, and that includes sending your listing back to Vinted. Firefox shows this at install time; no extra consent screen is needed.
