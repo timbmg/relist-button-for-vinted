@@ -20,7 +20,8 @@ This follows the dashboard's order. Each file path below is relative to this pro
 | Category | Shopping (in the Lifestyle group) |
 | Language | English |
 | Store icon | `icons/icon-128.png` |
-| Screenshots | `store/screenshots/en-1.png` … `en-4.png` |
+| Global screenshots | `store/screenshots/en-1.png` … `en-4.png` |
+| Localized screenshots | leave empty while English is selected |
 | Small promo tile | `store/promo-small.png` |
 | Marquee promo tile | `store/promo-marquee.png` (optional) |
 | Official URL | leave empty |
@@ -30,9 +31,16 @@ This follows the dashboard's order. Each file path below is relative to this pro
 
 The summary line comes from the extension itself, so there's no field for it.
 
-**Other languages.** If the tab has a language picker, add Deutsch, Français, Italiano and Nederlands. For each one, use that language's description from `store/LISTING.md` and its screenshots (`de-1…4`, `fr-1…4`, `it-1…4`, `nl-1…4`). If there's no picker, English is enough to submit, and the extension itself still runs in all 5 languages.
-
 Click **Save draft**.
+
+**Other languages.** The language isn't chosen in the screenshots section. It's chosen in the dropdown at the top of the Store listing page, which offers the 5 languages in the extension package. For each of Deutsch, Français, Italiano and Nederlands:
+
+1. Pick it in that dropdown.
+2. Paste that language's description from `store/LISTING.md`.
+3. Drop its 4 screenshots into **Localized screenshots** (`de-1…4`, `fr-1…4`, `it-1…4`, `nl-1…4`).
+4. Click **Save draft**.
+
+The promo tiles can't be localized, so the English ones are used everywhere. Google's documentation doesn't say whether a German visitor sees only the German screenshots or the German ones followed by the global English ones. Check the German listing once it's live.
 
 ## 4. Privacy tab
 
