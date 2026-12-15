@@ -88,6 +88,8 @@ Leave the username and password fields empty. Vinted allows one account per pers
 No test account is provided: Vinted allows one account per person, and the extension only acts on the signed-in seller's own listings. To test, sign in on a Vinted site (e.g. vinted.de) with an account that has an active item. A Relist button appears on your item page and on your profile's item cards. It opens a dialog; confirming creates a real copy of the listing. Code is unminified (src/relist.js). Tests against a mock Vinted API: https://github.com/timbmg/relist-button-for-vinted
 ```
 
+If you have a demo video of a real relist, replace the last sentence with `Real relist video: <link>`. A link of up to 76 characters fits. Keep that link out of this public repository, because the video shows your own Vinted listing.
+
 ## 7. Submit
 
 Click **Submit for review**. If the dashboard asks whether to publish automatically once approved, either answer is fine. Review usually takes a few days, and often longer for a first item.
