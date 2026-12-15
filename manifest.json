@@ -1,0 +1,68 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_extName__",
+  "short_name": "__MSG_extShortName__",
+  "version": "1.1.0",
+  "description": "__MSG_extDescription__",
+  "default_locale": "en",
+  "minimum_chrome_version": "111",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.vinted.at/*",
+        "https://*.vinted.be/*",
+        "https://*.vinted.bg/*",
+        "https://*.vinted.co.uk/*",
+        "https://*.vinted.com/*",
+        "https://*.vinted.com.au/*",
+        "https://*.vinted.cz/*",
+        "https://*.vinted.de/*",
+        "https://*.vinted.dk/*",
+        "https://*.vinted.ee/*",
+        "https://*.vinted.es/*",
+        "https://*.vinted.fi/*",
+        "https://*.vinted.fr/*",
+        "https://*.vinted.gr/*",
+        "https://*.vinted.hr/*",
+        "https://*.vinted.hu/*",
+        "https://*.vinted.ie/*",
+        "https://*.vinted.it/*",
+        "https://*.vinted.lt/*",
+        "https://*.vinted.lu/*",
+        "https://*.vinted.lv/*",
+        "https://*.vinted.nl/*",
+        "https://*.vinted.pl/*",
+        "https://*.vinted.pt/*",
+        "https://*.vinted.ro/*",
+        "https://*.vinted.se/*",
+        "https://*.vinted.si/*",
+        "https://*.vinted.sk/*"
+      ],
+      "js": [
+        "src/relist.js"
+      ],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "relist-button-for-vinted@extension",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "websiteContent"
+        ]
+      }
+    },
+    "gecko_android": {
+      "strict_min_version": "142.0"
+    }
+  }
+}

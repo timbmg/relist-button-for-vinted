@@ -1,0 +1,20 @@
+{
+  "name": "relist-button-for-vinted",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Browser extension (Chrome + Firefox) that adds a Relist button to your own Vinted items.",
+  "type": "module",
+  "scripts": {
+    "test": "node test/e2e.mjs",
+    "test:firefox": "node test/e2e-firefox.mjs",
+    "build": "node scripts/build.mjs",
+    "lint": "npm run build --silent && web-ext lint --source-dir dist/firefox",
+    "icons": "node scripts/make-icons.mjs",
+    "store-assets": "node scripts/store-assets.mjs",
+    "test:package": "npm run build --silent && EXT_DIR=dist/chrome node test/e2e.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.0",
+    "web-ext": "^10.10.0"
+  }
+}

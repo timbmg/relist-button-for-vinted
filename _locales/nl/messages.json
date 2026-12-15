@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Relist Button for Vinted",
+    "description": "Extension name (keep it the same in every language)."
+  },
+  "extShortName": {
+    "message": "Relist",
+    "description": "Short name (max 12 characters), used where space is tight."
+  },
+  "extDescription": {
+    "message": "Plaats je Vinted-artikelen met één klik opnieuw: nieuwe advertentie, dezelfde foto's en gegevens. Onofficieel, niet van Vinted.",
+    "description": "Store summary and extension description, max 132 characters."
+  }
+}

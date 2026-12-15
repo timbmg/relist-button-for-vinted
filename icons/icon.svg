@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- A clothes hanger with a "relist" badge. Teal like the marketplace, but no
+       marketplace logo or lettering: this is an unofficial add-on. -->
+  <defs>
+    <linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="128">
+      <stop offset="0" stop-color="#0a8a95"/>
+      <stop offset="1" stop-color="#006c76"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#bg)"/>
+  <g fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M58 49 V42.5 C58 38.5 66 36.5 66 30 C66 25.3 62.4 21.5 57.5 21.5 C52.6 21.5 49 25 49 29.5"/>
+    <path d="M58 49 L17 75.5 C13.5 77.8 15 83.5 19.5 83.5 H96.5 C101 83.5 102.5 77.8 99 75.5 Z"/>
+  </g>
+  <circle cx="94" cy="91" r="28" fill="url(#bg)"/>
+  <circle cx="94" cy="91" r="23" fill="#fff"/>
+  <g transform="translate(76.72 73.72) scale(1.44)" fill="none" stroke="#007782" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 11a8 8 0 0 0-14.5-4.6L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.5 4.6L20 16"/><path d="M20 21v-5h-5"/>
+  </g>
+</svg>
