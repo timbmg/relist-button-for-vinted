@@ -11,7 +11,7 @@ _Unofficial: not affiliated with or endorsed by Vinted._
 
 ## Where the button appears
 
-- **On your own item page:** a **Relist** button in Vinted's own row of buttons, right below the edit button.
+- **On your own item page:** a **Relist** button in Vinted's own row of buttons, right below the edit button. Sold and reserved items are refused when you open it.
 - **On your profile** (the grid of all your items): a **Relist** button under every item that can be relisted, below Vinted's bump button. Sold, reserved and draft items get none.
 
 The buttons copy the look of the Vinted buttons next to them (font, colour, size, corners), so they fit in rather than stand out. Nothing floats over the page, and the edit form gets no button at all.
@@ -96,7 +96,7 @@ The extension is one content script (`src/relist.js`). It runs inside the Vinted
 | Upload each photo (re-encoded like Vinted's uploader: max 1600 px, JPEG 95 %) | `POST /api/v2/photos` |
 | Create the new listing | `POST /api/v2/item_upload/items` |
 | Delete or hide the original | `POST /api/v2/items/:id/delete` or `PUT /api/v2/items/:id/is_hidden` |
-| Find which items on your profile can be relisted | `GET /api/v2/wardrobe/:user/items` |
+| Find which items can be relisted (not sold or reserved), on your profile and when the dialog opens on an item page | `GET /api/v2/wardrobe/:user/items` |
 
 Ownership is read from the page. On your own items Vinted shows edit, delete and bump buttons, and on your profile it shows a bump button on every card.
 

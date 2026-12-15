@@ -16,7 +16,7 @@ The extension uses your existing Vinted login. It never sees or stores your pass
 
 - **When you open the Relist dialog for an item**, it loads that item's details from Vinted: title, description, price, photos, category, brand, size, condition, colours, package size and similar listing fields.
 - **When you click "Relist now"**, it downloads the item's photos from Vinted's image servers. It re-uploads them to Vinted and sends the listing details back to Vinted to create the new listing. If you chose to, it then asks Vinted to delete or hide the original.
-- **On your own Vinted profile page**, it asks Vinted for the list of your items. It uses that list only to tell which items can be relisted, meaning not sold, not reserved and not a draft.
+- **On your own Vinted profile page, and when you open the Relist dialog on an item page**, it asks Vinted for your account ID and the list of your items. It uses that list only to tell which items can be relisted, meaning not sold, not reserved and not a draft.
 - **When Vinted's answer to a relist is unclear** (for example a timeout), it asks Vinted for your account ID and your newest items, a few times, and again before "Try again" creates anything. This tells it whether the new listing was created, so you don't get a duplicate.
 
 All of these requests go **only to Vinted**, over HTTPS, as part of the action you started. Vinted processes this data under its own privacy policy, which is linked at the bottom of every Vinted page.

@@ -121,6 +121,11 @@ export function createMock({ pageOrigin, imageBase, assetBase, jpeg, extraHead =
     777: baseItem(777, { title: 'RATE' }, imageBase, 1),
     // create answers DataDome's 403 with a captcha link
     888: baseItem(888, { title: 'CAPTCHA' }, imageBase, 1),
+    // sold and reserved: the wardrobe says so (the edit data doesn't)
+    131: baseItem(131, { title: 'VERKAUFT' }, imageBase, 1),
+    141: baseItem(141, { title: 'RESERVIERT' }, imageBase, 1),
+    // missing from the wardrobe
+    999: baseItem(999, { title: 'UNBEKANNT' }, imageBase, 1),
     444: baseItem(444, {
       title: 'Handy',
       price: { amount: '12.5', currency_code: 'EUR' },
@@ -158,6 +163,14 @@ export function createMock({ pageOrigin, imageBase, assetBase, jpeg, extraHead =
     closetEntry(131, { is_closed: true, can_edit: false, item_closing_action: 'sold' }),
     closetEntry(141, { is_reserved: true }),
     ...Array.from({ length: 96 }, (_, i) => closetEntry(2001 + i)),
+  ];
+  // What the wardrobe API lists for you: the items behind the test item pages
+  // first (all active; 999 is missing), then the profile's cards.
+  const ownWardrobe = () => [
+    ...Object.keys(items)
+      .filter((id) => id !== '999' && !closet.some((e) => String(e.id) === id))
+      .map((id) => closetEntry(Number(id))),
+    ...closet,
   ];
   const otherCloset = Array.from({ length: 5 }, (_, i) => closetEntry(3001 + i, { can_edit: false }));
 
@@ -249,7 +262,7 @@ export function createMock({ pageOrigin, imageBase, assetBase, jpeg, extraHead =
       if (u.searchParams.get('order') === 'relevance') {
         // what the profile page lists
         calls.push({ ...call, kind: 'closet', user: m[1], query: u.search });
-        const list = Number(m[1]) === USER_ID ? closet : otherCloset;
+        const list = Number(m[1]) === USER_ID ? ownWardrobe() : otherCloset;
         const perPage = Number(u.searchParams.get('per_page')) || 20;
         const page = Number(u.searchParams.get('page')) || 1;
         return json(200, {

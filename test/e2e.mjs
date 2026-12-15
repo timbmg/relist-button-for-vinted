@@ -339,6 +339,30 @@ try {
     await page.keyboard.press('Escape');
   });
 
+  await step('sold or reserved item page: refused before anything is copied, after one wardrobe page', async () => {
+    for (const [id, title] of [[141, 'RESERVIERT'], [131, 'VERKAUFT']]) {
+      const before = mock.calls.length;
+      await openDialogOn(`/items/${id}-artikel`, title);
+      assert.equal(await page.locator('vinted-relist .status.error').innerText(), 'Verkaufte oder reservierte Artikel können nicht neu eingestellt werden.');
+      assert.equal(await goButton.isDisabled(), true);
+      assert.deepEqual(kindsSince(before), ['me', 'closet']);
+      assert.equal(callsOf('closet', before)[0].query, '?page=1&per_page=96&order=relevance');
+      assert.equal(callsOf('closet', before)[0].user, String(USER_ID));
+      await page.keyboard.press('Escape');
+    }
+  });
+
+  await step('item page of an item missing from your wardrobe: refused after the last page', async () => {
+    const before = mock.calls.length;
+    await openDialogOn('/items/999-artikel', 'UNBEKANNT');
+    assert.equal(await page.locator('vinted-relist .status.error').innerText(), 'Es konnte nicht geprüft werden, ob der Artikel verkauft oder reserviert ist.');
+    assert.equal(await goButton.isDisabled(), true);
+    const pages = callsOf('closet', before);
+    assert.deepEqual(pages.map((c) => c.query), ['?page=1&per_page=96&order=relevance', '?page=2&per_page=96&order=relevance']);
+    assert.ok(pages[1].at - pages[0].at >= 900, 'pages are spaced out');
+    await page.keyboard.press('Escape');
+  });
+
   await step('a quick second Enter or a held Enter does not start a relist; focus returns to the button', async () => {
     await page.goto(`${ORIGIN}/items/333-fail`);
     await resetPacing();
@@ -357,7 +381,7 @@ try {
     await title.waitFor();
     await page.keyboard.press('Enter'); // a second press, right away
     await page.waitForTimeout(400);
-    assert.deepEqual(kindsSince(before), [], 'nothing was uploaded or created');
+    assert.deepEqual(kindsSince(before), ['me', 'closet', 'closet'], 'nothing was uploaded or created, only the status looked up per opening');
     assert.equal(await goButton.innerText(), 'Jetzt neu einstellen');
     await page.keyboard.press('Escape');
   });
@@ -392,7 +416,8 @@ try {
     await page.waitForTimeout(200);
     assert.doesNotMatch(await status.innerText(), /geladen/, 'dialog was not reopened mid-run');
     await page.waitForURL(/\/items\/1001$/, { timeout: 15000 });
-    assert.deepEqual(kindsSince(before555), ['photo', 'photo', 'create', 'me', 'wardrobe', 'delete']);
+    // opening looks the item up in the wardrobe; the user id is then known
+    assert.deepEqual(kindsSince(before555), ['me', 'closet', 'photo', 'photo', 'create', 'wardrobe', 'delete']);
     assert.equal(callsOf('create', before555).length, 1, 'no second create');
     assert.equal(callsOf('delete', before555)[0].id, '555');
   });
@@ -405,7 +430,7 @@ try {
     await page.waitForURL(/\/items\/\d+$/, { timeout: 20000 });
     const created = callsOf('create', before557)[0].createdId;
     assert.equal(page.url(), `${ORIGIN}/items/${created}`);
-    assert.deepEqual(kindsSince(before557), ['photo', 'create', 'me', 'wardrobe', 'wardrobe']);
+    assert.deepEqual(kindsSince(before557), ['me', 'closet', 'photo', 'create', 'wardrobe', 'wardrobe']);
   });
 
   const before666 = mock.calls.length;
@@ -415,7 +440,7 @@ try {
     await goButton.click();
     await page.locator('vinted-relist .status.error').waitFor({ timeout: 25000 });
     assert.match(await status.innerText(), /konnte nicht erstellt werden: HTTP 502\. Unklar, ob/);
-    assert.deepEqual(kindsSince(before666), ['photo', 'create', 'me', 'wardrobe', 'wardrobe', 'wardrobe']);
+    assert.deepEqual(kindsSince(before666), ['me', 'closet', 'photo', 'create', 'wardrobe', 'wardrobe', 'wardrobe']);
     assert.match(await goButton.innerText(), /^Noch (1:00 min|\d+ s)$/, 'a listing may exist, so the break applies');
     const unclear = await page.evaluate(() => JSON.parse(localStorage.getItem('vintedRelist.unclear')));
     assert.equal(unclear['666'].photoIds.length, 1);
@@ -474,7 +499,7 @@ try {
     await goButton.click();
     await page.locator('vinted-relist .status.error').waitFor({ timeout: 10000 });
     assert.match(await status.innerText(), /begrenzt gerade die Anfragen \(HTTP 429\)/);
-    assert.deepEqual(kindsSince(before777), ['photo', 'create'], 'no lookup or retry after a rate limit');
+    assert.deepEqual(kindsSince(before777), ['me', 'closet', 'photo', 'create'], 'no lookup or retry after a rate limit');
     assert.equal(await goButton.isDisabled(), true);
     assert.match(await goButton.innerText(), /^Noch (10:00|9:5\d) min$/);
     assert.match(await hint.innerText(), /für ein paar Minuten pausiert/);
@@ -499,7 +524,7 @@ try {
     await goButton.click();
     await page.locator('vinted-relist .status.error').waitFor({ timeout: 10000 });
     assert.match(await status.innerText(), /kein Roboter bist/);
-    assert.deepEqual(kindsSince(before888), ['photo', 'create']);
+    assert.deepEqual(kindsSince(before888), ['me', 'closet', 'photo', 'create']);
     assert.equal(await goButton.isEnabled(), true);
     assert.equal(await page.evaluate(() => localStorage.getItem('vintedRelist.pausedUntil')), null);
     await page.keyboard.press('Escape');

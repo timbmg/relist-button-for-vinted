@@ -19,7 +19,7 @@
 
   if (window.__vintedRelist) return; // already injected in this page
 
-  const VERSION = '1.1.1';
+  const VERSION = '1.1.2';
   const API_BASE = '/api/v2';
   const REFRESH_URL = '/web/api/auth/refresh';
 
@@ -117,6 +117,8 @@
       errLoad: 'Could not load the item',
       errNoPhotos: 'This item has no photos to copy.',
       errDraft: 'Drafts cannot be relisted.',
+      errNotForSale: 'Sold or reserved items cannot be relisted.',
+      errStatus: 'Could not check whether this item is sold or reserved',
       errPrice: 'Enter a valid price.',
       errPhoto: (i) => `Could not copy photo ${i}`,
       errCreate: 'Could not create the new listing',
@@ -164,6 +166,8 @@
       errLoad: 'Der Artikel konnte nicht geladen werden',
       errNoPhotos: 'Dieser Artikel hat keine Fotos zum Kopieren.',
       errDraft: 'Entwürfe können nicht neu eingestellt werden.',
+      errNotForSale: 'Verkaufte oder reservierte Artikel können nicht neu eingestellt werden.',
+      errStatus: 'Es konnte nicht geprüft werden, ob der Artikel verkauft oder reserviert ist',
       errPrice: 'Bitte einen gültigen Preis eingeben.',
       errPhoto: (i) => `Foto ${i} konnte nicht kopiert werden`,
       errCreate: 'Das neue Angebot konnte nicht erstellt werden',
@@ -211,6 +215,8 @@
       errLoad: "Impossible de charger l'article",
       errNoPhotos: "Cet article n'a aucune photo à copier.",
       errDraft: 'Les brouillons ne peuvent pas être remis en vente.',
+      errNotForSale: 'Les articles vendus ou réservés ne peuvent pas être remis en vente.',
+      errStatus: "Impossible de vérifier si l'article est vendu ou réservé",
       errPrice: 'Saisis un prix valide.',
       errPhoto: (i) => `Impossible de copier la photo ${i}`,
       errCreate: 'Impossible de créer la nouvelle annonce',
@@ -258,6 +264,8 @@
       errLoad: "Impossibile caricare l'articolo",
       errNoPhotos: 'Questo articolo non ha foto da copiare.',
       errDraft: 'Le bozze non possono essere ripubblicate.',
+      errNotForSale: 'Gli articoli venduti o riservati non possono essere ripubblicati.',
+      errStatus: "Impossibile verificare se l'articolo è venduto o riservato",
       errPrice: 'Inserisci un prezzo valido.',
       errPhoto: (i) => `Impossibile copiare la foto ${i}`,
       errCreate: 'Impossibile creare il nuovo annuncio',
@@ -305,6 +313,8 @@
       errLoad: 'Het artikel kon niet worden geladen',
       errNoPhotos: "Dit artikel heeft geen foto's om te kopiëren.",
       errDraft: 'Concepten kunnen niet opnieuw worden geplaatst.',
+      errNotForSale: 'Verkochte of gereserveerde artikelen kunnen niet opnieuw worden geplaatst.',
+      errStatus: 'Kon niet controleren of het artikel verkocht of gereserveerd is',
       errPrice: 'Voer een geldige prijs in.',
       errPhoto: (i) => `Foto ${i} kon niet worden gekopieerd`,
       errCreate: 'De nieuwe advertentie kon niet worden gemaakt',
@@ -765,6 +775,25 @@
     const items = (data && Array.isArray(data.items) && data.items) || [];
     const hit = items.find((it) => it && (it.photos || []).some((p) => p && wanted.has(String(p.id))));
     return hit ? hit.id : null;
+  }
+
+  // Find one of your items in your wardrobe, as your profile lists it (active
+  // items first), one page per second. Returns its entry, or null if it isn't
+  // there or `cancelled()` turns true.
+  async function findInWardrobe(itemId, cancelled) {
+    const wanted = String(itemId);
+    const userId = await currentUserId();
+    for (let page = 1; page <= WARDROBE_MAX_PAGES; page++) {
+      if (page > 1) await sleep(WARDROBE_PAGE_GAP_MS);
+      if (cancelled()) return null;
+      const data = await api('GET', `/wardrobe/${userId}/items?page=${page}&per_page=${WARDROBE_PAGE_SIZE}&order=relevance`);
+      const items = (data && Array.isArray(data.items) && data.items) || [];
+      const hit = items.find((it) => it && String(it.id) === wanted);
+      if (hit) return hit;
+      const totalPages = data && data.pagination && Number(data.pagination.total_pages);
+      if (!items.length || (totalPages > 0 ? page >= totalPages : items.length < WARDROBE_PAGE_SIZE)) return null;
+    }
+    return null;
   }
 
   function unclearError(message) {
@@ -1291,8 +1320,20 @@
       ui.cancel.focus();
       return;
     }
-    state.data = { itemId, item, parcel: data.parcel || null };
     const photos = Array.isArray(item.photos) ? item.photos : [];
+    // On your profile only relistable items get a button. On the item page,
+    // check first: the edit data doesn't say whether it is sold or reserved.
+    let wardrobeEntry = null;
+    let statusError = null;
+    if (context === 'item' && !item.is_draft && photos.length) {
+      try {
+        wardrobeEntry = await findInWardrobe(itemId, () => seq !== state.dialogSeq);
+      } catch (err) {
+        statusError = err;
+      }
+      if (seq !== state.dialogSeq) return;
+    }
+    state.data = { itemId, item, parcel: data.parcel || null };
     const currency = currencyOf(item);
     const thumb = thumbnailUrl(photos[0]);
     if (thumb) ui.thumb.src = thumb;
@@ -1305,6 +1346,11 @@
 
     if (item.is_draft) return setStatus('error', T.errDraft);
     if (!photos.length) return setStatus('error', T.errNoPhotos);
+    if (context === 'item') {
+      if (statusError) return setStatus('error', `${T.errStatus}: ${statusError.message}`);
+      if (!wardrobeEntry) return setStatus('error', `${T.errStatus}.`);
+      if (!canRelist(wardrobeEntry)) return setStatus('error', T.errNotForSale);
+    }
     const earlierCopy = relistedAs(originalIdOf(state.data));
     state.warnedCopy = earlierCopy !== null;
     if (state.warnedCopy) setStatus('warning', T.alreadyRelisted, { linkId: earlierCopy });

@@ -153,7 +153,7 @@ try {
   console.log('  ✓ button (in the owner buttons) and dialog render, styles applied');
 
   const kinds = mock.calls.map((c) => c.kind).filter((k) => !['image', 'load', 'closet'].includes(k));
-  assert.deepEqual(kinds, ['photo-401', 'refresh', 'photo', 'photo', 'photo', 'create', 'delete']);
+  assert.deepEqual(kinds, ['me', 'photo-401', 'refresh', 'photo', 'photo', 'photo', 'create', 'delete']);
   const create = mock.calls.find((c) => c.kind === 'create');
   assert.equal(create.headers['x-csrf-token'], CSRF_TOKEN);
   assert.equal(create.headers['x-upload-form'], 'true');
@@ -165,7 +165,7 @@ try {
     assert.ok(p.part.isJpeg);
     assert.equal(p.part.sameAsSource, false, 're-encoded through canvas, not the fallback');
   }
-  console.log('  ✓ photos uploaded, listing created, original deleted (same requests as Chromium)');
+  console.log('  ✓ status looked up, photos uploaded, listing created, original deleted (same requests as Chromium)');
   assert.ok(reports.some((r) => r.stage === 'arrived'));
   console.log('  ✓ navigated to the new listing');
 
@@ -176,8 +176,8 @@ try {
   assert.equal(closet.border, 'rgb(0, 119, 130)', 'card button looks like the bump button');
   assert.equal(closet.label, 'Neu einstellen');
   assert.equal(closet.relistedLabel, '✓ Neu eingestellt', 'the item relisted before is marked');
-  assert.equal(mock.calls.filter((c) => c.kind === 'closet').length, 1);
-  console.log('  ✓ profile page: buttons on relistable items only, one wardrobe request');
+  assert.equal(mock.calls.filter((c) => c.kind === 'closet').length, 2, 'one when the item dialog opened, one for the profile');
+  console.log('  ✓ profile page: buttons on relistable items only, one wardrobe request for it');
   console.log('\nall passed');
 } catch (err) {
   failed = true;
