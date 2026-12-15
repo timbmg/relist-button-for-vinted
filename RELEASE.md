@@ -43,6 +43,8 @@ That gives you:
 
 ## 2. Chrome Web Store
 
+For a field-by-field copy-paste sheet with this repository's URLs filled in, see `store/CHROME-FORM.md`.
+
 1. **Register** at the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole). Registration has a one-time fee; it has long been US$5, and the dashboard shows the current amount. The account email can't be changed later. 2-step verification on the Google account is required to publish.
 2. **Trader or non-trader.** The EU Digital Services Act makes every Chrome Web Store developer declare this. If you declare yourself a trader, your legal name, address and phone number are shown publicly on the listing. Google quotes the EU definition: a trader acts for purposes relating to their trade, business, craft or profession. A free hobby extension with no ads, no paid features and no link to your work fits the non-trader wording. Google won't decide it for you ("Trader classification is a legal question"), and you can change the declaration later. As a non-trader, EU users are told that consumer protection law doesn't apply to contracts with you. See [Google's trader FAQ](https://developer.chrome.com/docs/webstore/program-policies/trader-verification-faq).
 3. **New item**: upload the Chrome zip.
