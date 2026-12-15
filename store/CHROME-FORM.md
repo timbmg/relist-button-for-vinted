@@ -78,9 +78,15 @@ Click **Save draft**.
 
 Click **Save draft**.
 
-## 6. Test instructions tab (if there is one)
+## 6. Test instructions tab
 
-No login is needed. Paste the "Notes to reviewer" block from `RELEASE.md`, without the `>` marks.
+Leave the username and password fields empty. Vinted allows one account per person, so there is no test account to give, and your own login must not go to reviewers. Google says test credentials matter only when an item needs restricted or paid access, and that not giving any isn't held against you.
+
+**Additional instructions** (488 of 500 characters):
+
+```
+No test account is provided: Vinted allows one account per person, and the extension only acts on the signed-in seller's own listings. To test, sign in on a Vinted site (e.g. vinted.de) with an account that has an active item. A Relist button appears on your item page and on your profile's item cards. It opens a dialog; confirming creates a real copy of the listing. Code is unminified (src/relist.js). Tests against a mock Vinted API: https://github.com/timbmg/relist-button-for-vinted
+```
 
 ## 7. Submit
 

@@ -88,7 +88,9 @@ Then tick all three certifications:
 6. **Data collection**: the manifest declares `websiteContent` as required data. Mozilla counts any data handled "outside the add-on or the local browser" as transmitted, and that includes sending your listing back to Vinted. Firefox shows this at install time; no extra consent screen is needed.
 7. **Notes to reviewer**: paste the text below.
 
-### Notes to reviewer (AMO, also useful for Chrome)
+### Notes to reviewer (AMO)
+
+Chrome's test-instructions field allows only 500 characters: use the short version in `store/CHROME-FORM.md` there.
 
 > This extension has a single content script (src/relist.js, not minified) that runs only on Vinted's own domains. It adds a "Relist" button to the user's own listings. It creates a new listing with the same data through Vinted's own web API, as Vinted's upload form does, then optionally deletes or hides the original.
 >
