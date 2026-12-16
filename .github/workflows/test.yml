@@ -1,0 +1,33 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Chromium
+        run: npm test
+      - name: Chromium, built package
+        run: npm run test:package
+      - name: Firefox (preinstalled on the runner)
+        run: npm run test:firefox
+      - name: Store publishing scripts (against a mock)
+        run: npm run test:publish
+      - name: Mozilla's add-on linter
+        run: npm run lint

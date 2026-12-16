@@ -12,7 +12,9 @@
     "lint": "npm run build --silent && web-ext lint --source-dir dist/firefox",
     "icons": "node scripts/make-icons.mjs",
     "store-assets": "node scripts/store-assets.mjs",
-    "test:package": "npm run build --silent && EXT_DIR=dist/chrome node test/e2e.mjs"
+    "test:package": "npm run build --silent && EXT_DIR=dist/chrome node test/e2e.mjs",
+    "test:publish": "node test/publish.mjs",
+    "release": "node scripts/release.mjs"
   },
   "devDependencies": {
     "playwright": "^1.66.0",

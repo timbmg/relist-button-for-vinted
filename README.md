@@ -170,7 +170,13 @@ npm run store-assets
 
 The tests load the real extension and answer every Vinted request with the mock in `test/mock-vinted.mjs`. The mock's response shapes were taken from vinted.de. Nothing touches the real site.
 
-Releasing: [RELEASE.md](RELEASE.md). Store texts: [store/LISTING.md](store/LISTING.md).
+Test the store publishing scripts against a mock of both store APIs:
+
+```bash
+npm run test:publish
+```
+
+Releasing: the first release by hand, [RELEASE.md](RELEASE.md); every update after that from a version tag, [store/AUTOMATED-RELEASES.md](store/AUTOMATED-RELEASES.md). Changes per version: [CHANGELOG.md](CHANGELOG.md). Store texts: [store/LISTING.md](store/LISTING.md).
 
 ## License
 

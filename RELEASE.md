@@ -2,6 +2,8 @@
 
 Everything that can be prepared in this folder is prepared. What's left needs your accounts, your decisions and a public web page. This guide lists those steps in order, with copy-paste answers for the store forms.
 
+This is for the first release. Updates after that go out from a version tag: see [store/AUTOMATED-RELEASES.md](store/AUTOMATED-RELEASES.md).
+
 ## 0. Decide first
 
 These are judgement calls, not technicalities. Read them before you spend money on a developer account.

@@ -1,0 +1,130 @@
+# Pushing a tag v<version> (made by `npm run release`) tests, builds and
+# submits that version to both stores, and creates a GitHub release.
+# Run it by hand (Actions → Release → Run workflow) to submit to one store only.
+# Setup and secrets: store/AUTOMATED-RELEASES.md
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      chrome:
+        description: Submit to the Chrome Web Store
+        type: boolean
+        default: true
+      firefox:
+        description: Submit to Firefox Add-ons
+        type: boolean
+        default: true
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - name: Versions, tag and changelog agree
+        id: check
+        env:
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: |
+          node scripts/release-info.mjs check "$TAG"
+          echo "version=$(node scripts/release-info.mjs version)" >> "$GITHUB_OUTPUT"
+      - run: node scripts/build.mjs
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages
+          path: dist/*.zip
+          if-no-files-found: error
+
+  chrome:
+    needs: build
+    if: github.event_name == 'push' || inputs.chrome
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - uses: actions/download-artifact@v8
+        with:
+          name: packages
+          path: dist
+      - name: Upload and submit for review
+        env:
+          CWS_SERVICE_ACCOUNT_KEY: ${{ secrets.CWS_SERVICE_ACCOUNT_KEY }}
+          CWS_PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
+          CWS_ITEM_ID: pjppppcemelnhkfaanjaiiocalomcnde
+          VERSION: ${{ needs.build.outputs.version }}
+        run: node scripts/publish-chrome.mjs "dist/relist-button-for-vinted-$VERSION-chrome.zip"
+
+  firefox:
+    needs: build
+    if: github.event_name == 'push' || inputs.firefox
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v8
+        with:
+          name: packages
+          path: dist
+      - name: Unpack the Firefox package
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+        run: unzip -q "dist/relist-button-for-vinted-$VERSION-firefox.zip" -d dist/firefox-package
+      - name: Submit for review, sync the privacy policy
+        env:
+          AMO_API_KEY: ${{ secrets.AMO_API_KEY }}
+          AMO_API_SECRET: ${{ secrets.AMO_API_SECRET }}
+          AMO_APPROVAL_NOTES: ${{ secrets.AMO_APPROVAL_NOTES }}
+        run: node scripts/publish-firefox.mjs dist/firefox-package
+
+  github-release:
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - uses: actions/download-artifact@v8
+        with:
+          name: packages
+          path: dist
+      - name: Create the release with both packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          node scripts/release-info.mjs notes > notes.md
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" dist/*.zip --clobber
+          else
+            gh release create "$TAG" dist/*.zip --title "$TAG" --notes-file notes.md --verify-tag
+          fi
