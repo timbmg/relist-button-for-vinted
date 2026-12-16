@@ -1,5 +1,7 @@
 # Relist Button for Vinted
 
+[![Chrome Web Store](https://img.shields.io/chrome-web-store/v/pjppppcemelnhkfaanjaiiocalomcnde?label=Chrome%20Web%20Store&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/relist-button-for-vinted/pjppppcemelnhkfaanjaiiocalomcnde) ![Firefox Add-ons: in review](https://img.shields.io/badge/Firefox_Add--ons-in_review-lightgrey?logo=firefoxbrowser&logoColor=white)
+
 A browser extension for **Chrome** and **Firefox** that relists your own Vinted items in one click. It creates a new listing with the same photos and details, then deletes, hides or keeps the original: your choice.
 
 It works on all Vinted country sites. The interface is in English, German, French, Italian and Dutch, and follows the language you use on Vinted.
