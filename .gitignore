@@ -1,3 +1,6 @@
 node_modules/
 dist/
 .DS_Store
+
+# Google service account keys: never commit (store/AUTOMATED-RELEASES.md)
+relist-button-release-*.json

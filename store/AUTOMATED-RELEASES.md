@@ -85,7 +85,9 @@ Then delete the JSON key file and the notes file.
 
 ### 4. Check
 
-The **Tests** workflow runs on every push to `main` and on pull requests; it should be green. The credentials are only used by a release.
+On GitHub, open **Actions → Check store credentials → Run workflow**. It signs in to both stores with the secrets and shows, in the run's summary, which versions each store holds. It uploads and changes nothing, so run it whenever you set or change a secret. A red job says what to fix (for example the service account not yet added in the Chrome dashboard, or a wrong publisher ID).
+
+The **Tests** workflow runs on every push to `main` and on pull requests; it should be green.
 
 ## Good to know
 

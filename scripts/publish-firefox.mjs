@@ -2,6 +2,7 @@
 // listing's privacy policy in step with PRIVACY.md.
 //
 //   node scripts/publish-firefox.mjs <unpacked Firefox package dir>
+//   node scripts/publish-firefox.mjs --check     only sign in and show the listed versions
 //
 // Environment:
 //   AMO_API_KEY, AMO_API_SECRET  from https://addons.mozilla.org/developers/addon/api/key/
@@ -71,8 +72,10 @@ async function main() {
     if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${line}\n`);
   };
 
-  const sourceDir = process.argv[2];
-  if (!sourceDir) fail('usage: node scripts/publish-firefox.mjs <unpacked Firefox package dir>');
+  const args = process.argv.slice(2);
+  const checkOnly = args.includes('--check');
+  const sourceDir = args.find((a) => !a.startsWith('--')) || (checkOnly ? root : null);
+  if (!sourceDir) fail('usage: node scripts/publish-firefox.mjs <unpacked Firefox package dir> | --check');
   const { AMO_API_KEY: key, AMO_API_SECRET: secret } = process.env;
   if (!key || !secret) fail('AMO_API_KEY and AMO_API_SECRET must be set');
 
@@ -81,11 +84,11 @@ async function main() {
   if (manifest.version !== version) fail(`${sourceDir} holds version ${manifest.version}, the repo ${version}`);
   const guid = manifest.browser_specific_settings && manifest.browser_specific_settings.gecko && manifest.browser_specific_settings.gecko.id;
   if (!guid) fail('the manifest has no gecko id');
-  if (manifest.browser_specific_settings.gecko_android) {
+  if (manifest.browser_specific_settings.gecko_android && !checkOnly) {
     fail('the manifest declares Firefox for Android: submit that by hand after testing on Android (see RELEASE.md)');
   }
   const notes = releaseNotes(version);
-  if (!notes) fail(`CHANGELOG.md has no "## ${version}" section`);
+  if (!notes && !checkOnly) fail(`CHANGELOG.md has no "## ${version}" section`);
 
   const addon = `${API}/addons/addon/${encodeURIComponent(guid)}`;
   async function call(method, url, body) {
@@ -100,6 +103,31 @@ async function main() {
       data = text;
     }
     return { status: res.status, data };
+  }
+
+  const authHint = (status) => (status === 401 || status === 403 ? ' Check AMO_API_KEY and AMO_API_SECRET.' : '');
+  const wanted = amoPrivacyText(readFileSync(path.join(root, 'PRIVACY.md'), 'utf8'));
+  async function privacyPolicyMatches() {
+    const current = await call('GET', `${addon}/eula_policy/?show_source=true&lang=en-US`);
+    if (current.status !== 200) fail(`GET privacy policy: HTTP ${current.status} ${JSON.stringify(current.data)}${authHint(current.status)}`);
+    const policy = current.data && current.data.privacy_policy;
+    const currentText = typeof policy === 'string' ? policy : policy && (policy['en-US'] ?? Object.values(policy)[0]);
+    const norm = (s) => (s || '').replace(/\r\n/g, '\n').trim();
+    return norm(currentText) === norm(wanted);
+  }
+
+  if (checkOnly) {
+    // Listed versions of a non-public add-on are only shown to its developers.
+    const list = await call('GET', `${addon}/versions/?filter=all_without_unlisted&page_size=5`);
+    if (list.status !== 200) fail(`GET versions: HTTP ${list.status} ${JSON.stringify(list.data)}${authHint(list.status)}`);
+    const shown = ((list.data && list.data.results) || []).map((v) => `${v.version} (${(v.file && v.file.status) || 'unknown'})`);
+    summary(`Firefox Add-ons: credentials work. Listed versions, newest first: ${shown.join(', ') || 'none'}.`);
+    summary(
+      (await privacyPolicyMatches())
+        ? 'Firefox Add-ons: privacy policy matches PRIVACY.md.'
+        : 'Firefox Add-ons: privacy policy differs from PRIVACY.md; the next release updates it.'
+    );
+    return;
   }
 
   // 1. The version, unless AMO already has it ("v" makes AMO look it up by number).
@@ -125,18 +153,11 @@ async function main() {
     if (result.status !== 0) fail(`web-ext sign failed (exit ${result.status ?? result.error})`);
     summary(`Firefox Add-ons: ${version} submitted for review (Firefox desktop only). It goes live once Mozilla's review passes.`);
   } else {
-    const hint = existing.status === 401 || existing.status === 403 ? ' Check AMO_API_KEY and AMO_API_SECRET.' : '';
-    fail(`GET version ${version}: HTTP ${existing.status} ${JSON.stringify(existing.data)}${hint}`);
+    fail(`GET version ${version}: HTTP ${existing.status} ${JSON.stringify(existing.data)}${authHint(existing.status)}`);
   }
 
   // 2. The privacy policy, if PRIVACY.md changed since it was last sent.
-  const wanted = amoPrivacyText(readFileSync(path.join(root, 'PRIVACY.md'), 'utf8'));
-  const current = await call('GET', `${addon}/eula_policy/?show_source=true&lang=en-US`);
-  if (current.status !== 200) fail(`GET privacy policy: HTTP ${current.status} ${JSON.stringify(current.data)}`);
-  const policy = current.data && current.data.privacy_policy;
-  const currentText = typeof policy === 'string' ? policy : policy && (policy['en-US'] ?? Object.values(policy)[0]);
-  const norm = (s) => (s || '').replace(/\r\n/g, '\n').trim();
-  if (norm(currentText) === norm(wanted)) {
+  if (await privacyPolicyMatches()) {
     summary('Firefox Add-ons: privacy policy already matches PRIVACY.md.');
   } else {
     const patched = await call('PATCH', `${addon}/eula_policy/`, { privacy_policy: { 'en-US': wanted } });

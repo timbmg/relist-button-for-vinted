@@ -163,6 +163,21 @@ await step('no access to the item: explains what to check', async () => {
   assert.match(out, /HTTP 403.*service account added under Account/);
 });
 
+await step('--check: signs in and reports the status, uploads nothing', async () => {
+  handler = chromeStore({ status: { publishedItemRevisionStatus: published('1.1.0'), submittedItemRevisionStatus: published('1.1.2', 'PENDING_REVIEW') } });
+  const { code, out } = await run('publish-chrome.mjs', ['--check'], chromeEnv);
+  assert.equal(code, 0, out);
+  assert.match(out, /credentials work\. Published: 1\.1\.0 \(PUBLISHED\)\. Submitted: 1\.1\.2 \(PENDING_REVIEW\)\./);
+  assert.deepEqual(requests.map((r) => `${r.method} ${r.url.split(':').pop()}`), ['POST /token', 'GET fetchStatus']);
+});
+
+await step('--check with a wrong item or publisher: explains what to check', async () => {
+  handler = (r) => (r.url === '/token' ? { status: 200, body: { access_token: 'tok-123' } } : { status: 404, body: { error: { code: 404 } } });
+  const { code, out } = await run('publish-chrome.mjs', ['--check'], chromeEnv);
+  assert.equal(code, 1);
+  assert.match(out, /HTTP 404.*publisher and item ids right/);
+});
+
 await step('missing or broken key: clear message, no request', async () => {
   const { code, out } = await run('publish-chrome.mjs', [zipPath], { ...chromeEnv, CWS_SERVICE_ACCOUNT_KEY: 'not json' });
   assert.equal(code, 1);
@@ -219,6 +234,9 @@ function amo({ versionExists = false, policy = 'old text' } = {}) {
     if (r.method === 'GET' && r.url === `${ADDON}/versions/v${VERSION}/`) {
       return versionExists ? { status: 200, body: { version: VERSION, file: { status: 'unreviewed' } } } : { status: 404, body: { detail: 'Not found.' } };
     }
+    if (r.method === 'GET' && r.url === `${ADDON}/versions/?filter=all_without_unlisted&page_size=5`) {
+      return { status: 200, body: { count: 2, results: [{ version: '1.1.1', file: { status: 'unreviewed' } }, { version: '1.1.0', file: { status: 'disabled' } }] } };
+    }
     if (r.method === 'GET' && r.url === `${ADDON}/eula_policy/?show_source=true&lang=en-US`) {
       return { status: 200, body: { eula: null, privacy_policy: policy } };
     }
@@ -270,6 +288,24 @@ await step('web-ext fails: the job fails, the privacy policy is left alone', asy
 await step('wrong credentials: clear message', async () => {
   handler = amo();
   const { code, out } = await run('publish-firefox.mjs', [sourceDir], { ...firefoxEnv, AMO_API_SECRET: 'wrong' });
+  assert.equal(code, 1);
+  assert.match(out, /HTTP 401.*Check AMO_API_KEY and AMO_API_SECRET/);
+});
+
+await step('--check: signs in, lists versions, compares the privacy policy, changes nothing', async () => {
+  handler = amo();
+  writeFileSync(fakeLog, '');
+  const { code, out } = await run('publish-firefox.mjs', ['--check'], firefoxEnv);
+  assert.equal(code, 0, out);
+  assert.match(out, /credentials work\. Listed versions, newest first: 1\.1\.1 \(unreviewed\), 1\.1\.0 \(disabled\)\./);
+  assert.match(out, /privacy policy differs from PRIVACY\.md; the next release updates it/);
+  assert.equal(readFileSync(fakeLog, 'utf8'), '', 'web-ext not run');
+  assert.deepEqual(requests.map((r) => r.method), ['GET', 'GET']);
+});
+
+await step('--check with wrong credentials: clear message', async () => {
+  handler = amo();
+  const { code, out } = await run('publish-firefox.mjs', ['--check'], { ...firefoxEnv, AMO_API_KEY: 'user:9:9' });
   assert.equal(code, 1);
   assert.match(out, /HTTP 401.*Check AMO_API_KEY and AMO_API_SECRET/);
 });

@@ -2,6 +2,7 @@
 // with the Chrome Web Store API v2 and a service account.
 //
 //   node scripts/publish-chrome.mjs dist/relist-button-for-vinted-<version>-chrome.zip
+//   node scripts/publish-chrome.mjs --check     only sign in and show the item's status
 //
 // Environment:
 //   CWS_SERVICE_ACCOUNT_KEY  the service account's JSON key (the whole file)
@@ -29,8 +30,10 @@ const summary = (line) => {
 };
 const b64url = (data) => Buffer.from(data).toString('base64url');
 
-const zipPath = process.argv[2];
-if (!zipPath) fail('usage: node scripts/publish-chrome.mjs <zip>');
+const args = process.argv.slice(2);
+const checkOnly = args.includes('--check');
+const zipPath = args.find((a) => !a.startsWith('--'));
+if (!zipPath && !checkOnly) fail('usage: node scripts/publish-chrome.mjs <zip> | --check');
 for (const name of ['CWS_SERVICE_ACCOUNT_KEY', 'CWS_PUBLISHER_ID', 'CWS_ITEM_ID']) {
   if (!process.env[name]) fail(`${name} is not set`);
 }
@@ -43,7 +46,7 @@ try {
 if (!key.client_email || !key.private_key) fail('CWS_SERVICE_ACCOUNT_KEY has no client_email or private_key');
 
 const version = versions()['manifest.json'];
-const zip = readFileSync(zipPath);
+const zip = checkOnly ? null : readFileSync(zipPath);
 const item = `publishers/${process.env.CWS_PUBLISHER_ID}/items/${process.env.CWS_ITEM_ID}`;
 
 // A service account signs a JWT and trades it for an access token.
@@ -89,6 +92,16 @@ const fetchStatus = () => call('GET', `${API}/v2/${item}:fetchStatus`);
 const channelVersions = (rev) => ((rev && rev.distributionChannels) || []).map((c) => c.crxVersion);
 
 const status = await fetchStatus();
+if (checkOnly) {
+  const describe = (rev) => (rev ? `${channelVersions(rev).join(', ') || 'no version'} (${rev.state})` : 'none');
+  summary(
+    `Chrome Web Store: credentials work. Published: ${describe(status.publishedItemRevisionStatus)}. ` +
+      `Submitted: ${describe(status.submittedItemRevisionStatus)}.` +
+      (status.takenDown ? ' The item is TAKEN DOWN: see the dashboard.' : '') +
+      (status.warned ? ' The item has a policy WARNING: see the dashboard.' : '')
+  );
+  process.exit(0);
+}
 for (const [label, rev] of [['published', status.publishedItemRevisionStatus], ['submitted', status.submittedItemRevisionStatus]]) {
   if (channelVersions(rev).includes(version)) {
     summary(`Chrome Web Store: ${version} is already ${label} (${rev.state}). Nothing to do.`);
