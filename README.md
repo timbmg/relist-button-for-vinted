@@ -68,7 +68,8 @@ These limits are cautious guesses, not numbers from Vinted. They lower the chanc
 
 ### From the stores
 
-Not published yet. See [RELEASE.md](RELEASE.md).
+- **Chrome:** [Relist Button for Vinted in the Chrome Web Store](https://chromewebstore.google.com/detail/relist-button-for-vinted/pjppppcemelnhkfaanjaiiocalomcnde)
+- **Firefox:** in review at addons.mozilla.org.
 
 ### Chrome (and Edge, Brave, Opera, …) from this folder
 
