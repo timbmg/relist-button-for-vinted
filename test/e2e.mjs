@@ -127,6 +127,65 @@ try {
     assert.deepEqual(mock.calls.slice(before).filter((c) => c.path.startsWith('/api/')), [], 'nothing requested before a click');
   });
 
+  // Back or Forward inside Vinted's app: the browser changes the URL at once,
+  // the app draws the page for it a moment later.
+  const backTo = (pagePath) =>
+    page.evaluate((p) => {
+      history.pushState({}, '', p);
+      dispatchEvent(new PopStateEvent('popstate'));
+    }, pagePath);
+  const pageNowShows = (pagePath) =>
+    page.evaluate((p) => {
+      document.querySelector('link[rel="canonical"]').href = `${location.origin}${p}`;
+    }, pagePath);
+  const apiCallsSince = (from) => mock.calls.slice(from).filter((c) => c.path.startsWith('/api/'));
+
+  await step("Back to someone else's item while your item is still on screen: no button for it, no request", async () => {
+    await page.goto(`${ORIGIN}/items/111-schwarzes-t-shirt`);
+    await itemButton.waitFor({ state: 'visible', timeout: 4000 });
+    const before = mock.calls.length;
+    await backTo('/items/222-fremder-artikel');
+    await page.waitForTimeout(1000);
+    assert.equal(await page.locator('vinted-relist-button').count(), 0, "your item's owner buttons don't count for the new URL");
+    // The app draws the other item: its own buttons replace the owner buttons in the same box.
+    await pageNowShows('/items/222-fremder-artikel');
+    await page.evaluate(() => {
+      document.querySelector('.v-actions').replaceChildren(Object.assign(document.createElement('button'), { textContent: 'Kaufen' }));
+    });
+    await page.waitForTimeout(1000);
+    assert.equal(await page.locator('vinted-relist-button').count(), 0);
+    assert.deepEqual(apiCallsSince(before), []);
+  });
+
+  await step('the button goes when the owner buttons go, and comes back with them', async () => {
+    await page.goto(`${ORIGIN}/items/111-schwarzes-t-shirt`);
+    await itemButton.waitFor({ state: 'visible', timeout: 4000 });
+    const owners = await page.evaluate(() => {
+      const box = document.querySelector('.v-actions');
+      window.__owners = [...box.querySelectorAll('[data-testid^="item-"]')];
+      for (const b of window.__owners) b.remove();
+      return window.__owners.length;
+    });
+    assert.equal(owners, 4);
+    await itemButton.waitFor({ state: 'detached', timeout: 2000 });
+    await page.evaluate(() => document.querySelector('.v-actions').prepend(...window.__owners));
+    await itemButton.waitFor({ state: 'visible', timeout: 2000 });
+    assert.equal(await page.locator('vinted-relist-button').count(), 1);
+  });
+
+  await step('Back to another of your items that reuses the same owner buttons: the button follows once the page has changed', async () => {
+    await page.goto(`${ORIGIN}/items/111-schwarzes-t-shirt`);
+    await itemButton.waitFor({ state: 'visible', timeout: 4000 });
+    const before = mock.calls.length;
+    await backTo('/items/333-fail');
+    await page.waitForTimeout(1000);
+    assert.equal(await page.locator('vinted-relist-button').count(), 0, 'not while the page still shows item 111');
+    await pageNowShows('/items/333-fail');
+    await page.waitForSelector('vinted-relist-button[data-item-id="333"]', { timeout: 2000 });
+    assert.equal(await page.locator('vinted-relist-button').count(), 1);
+    assert.deepEqual(apiCallsSince(before), []);
+  });
+
   await step('no button on the edit page (it would only get in the way of the form)', async () => {
     await page.goto(`${ORIGIN}/items/111/edit`);
     await page.waitForTimeout(900);
@@ -689,6 +748,20 @@ try {
     await page.waitForTimeout(500);
     assert.equal(await page.evaluate(() => window.__noReload), true, 'no reload: the scroll position stays');
     assert.equal(await focused(), 'vinted-relist-button .btn done', 'focus is back on the card button');
+  });
+
+  await step("Back to someone else's profile while yours is still on screen: no request for their items", async () => {
+    await page.goto(`${ORIGIN}/member/${USER_ID}-me`);
+    await cardButtons.first().waitFor({ timeout: 4000 });
+    const before = mock.calls.length;
+    await backTo('/member/77-someone');
+    await page.waitForTimeout(2500);
+    assert.deepEqual(callsOf('closet', before), [], "your cards don't make us ask for their items");
+    // The app draws their profile: their cards have no bump buttons.
+    await pageNowShows('/member/77');
+    await page.evaluate(() => document.querySelector('.grid').replaceChildren());
+    await page.waitForTimeout(1000);
+    assert.deepEqual(apiCallsSince(before), []);
   });
 
   // --- Misc ------------------------------------------------------------------

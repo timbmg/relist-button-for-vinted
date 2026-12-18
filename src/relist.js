@@ -1540,22 +1540,50 @@
     if (card) card.style.opacity = '0.45';
   }
 
+  // Vinted's item and profile pages name what they show in their canonical link
+  // (item pages also in og:url): 'items/123' or 'member/45'; null if neither.
+  function pageShows() {
+    const canonical = document.querySelector('link[rel="canonical"]');
+    const ogUrl = document.querySelector('meta[property="og:url"]');
+    for (const url of [canonical && canonical.href, ogUrl && ogUrl.content]) {
+      if (!url) continue;
+      let path;
+      try {
+        path = new URL(url, location.href).pathname;
+      } catch {
+        continue;
+      }
+      const item = ITEM_PATH_RE.exec(path);
+      if (item) return `items/${item[1]}`;
+      const member = MEMBER_PATH_RE.exec(path);
+      if (member) return `member/${member[1]}`;
+    }
+    return null;
+  }
+
+  // After Back or Forward inside Vinted's app, the URL changes before the page
+  // does: for a moment the old page, with its buttons, sits under the new URL.
+  // Until the page names what the URL names, its buttons are not for that URL.
+  function pageIsBehind(expected) {
+    const shown = pageShows();
+    return shown !== null && shown !== expected;
+  }
+
   // Your own item page has Vinted's owner buttons (bump, hide, edit, delete);
   // other sellers' pages don't. Nothing is requested until you open the dialog.
   let itemPageId = null;
 
   function scanItemPage() {
+    const controls = itemPageId && !pageIsBehind(`items/${itemPageId}`) ? document.querySelectorAll(OWNER_CONTROLS) : [];
+    const anchor = controls.length ? document.querySelector(EDIT_BUTTON) || controls[controls.length - 1] : null;
+    // Our button belongs right after the owner buttons of the item in the URL.
+    // Any other goes, e.g. one left behind when the owner buttons disappeared.
+    const next = anchor && anchor.nextElementSibling;
+    const keep = next && next.localName === 'vinted-relist-button' && next.dataset.itemId === itemPageId ? next : null;
     for (const host of document.querySelectorAll('vinted-relist-button[data-context="item"]')) {
-      if (host.dataset.itemId !== itemPageId) host.remove();
+      if (host !== keep) host.remove();
     }
-    if (!itemPageId) return;
-    const controls = document.querySelectorAll(OWNER_CONTROLS);
-    if (!controls.length) return;
-    const anchor = document.querySelector(EDIT_BUTTON) || controls[controls.length - 1];
-    const next = anchor.nextElementSibling;
-    if (next && next.localName === 'vinted-relist-button') return;
-    for (const host of document.querySelectorAll('vinted-relist-button[data-context="item"]')) host.remove();
-    anchor.after(pageButton(itemPageId, 'item', document.querySelector(EDIT_BUTTON) || anchor));
+    if (anchor && !keep) anchor.after(pageButton(itemPageId, 'item', document.querySelector(EDIT_BUTTON) || anchor));
   }
 
   // ---------------------------------------------------------------------------
@@ -1610,7 +1638,9 @@
   }
 
   function scanCloset() {
-    if (!closet.userId) return;
+    // While your profile still shows under another member's URL, its cards
+    // would make us ask for that member's items: wait for the page to change.
+    if (!closet.userId || pageIsBehind(`member/${closet.userId}`)) return;
     const unknown = [];
     for (const bump of document.querySelectorAll(BUMP_BUTTON)) {
       const footer = bump.closest('[data-testid$="--footer"]');

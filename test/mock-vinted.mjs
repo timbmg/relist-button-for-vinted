@@ -185,9 +185,10 @@ export function createMock({ pageOrigin, imageBase, assetBase, jpeg, extraHead =
   </div>
 </div>`;
 
-  const doc = (title, locale, body) => Buffer.from(`<!doctype html>
+  // Like Vinted, item and profile pages name themselves in a canonical link.
+  const doc = (title, locale, body, canonical = null) => Buffer.from(`<!doctype html>
 <html lang="${locale}"><head><meta charset="utf-8"><meta name="iso-locale" content="${locale}"><title>${title}</title>
-<script src="${assetBase}/_next/static/chunks/app.js"></script>
+${canonical ? `<link rel="canonical" href="${canonical}">\n` : ''}<script src="${assetBase}/_next/static/chunks/app.js"></script>
 <style>
   body { font-family: Helvetica, Arial, sans-serif; }
   .v-actions { display: grid; gap: 8px; width: 360px; }
@@ -200,7 +201,7 @@ export function createMock({ pageOrigin, imageBase, assetBase, jpeg, extraHead =
 </style>${extraHead}</head>
 <body>${body}</body></html>`);
 
-  const pageHtml = (path, locale) => {
+  const pageHtml = (path, locale, origin) => {
     // A profile: the first 20 cards; the rest wait in a template ("scrolling" adds them).
     const member = path.match(/^\/member\/(\d+)(?:-[^/]*)?$/);
     if (member) {
@@ -208,7 +209,7 @@ export function createMock({ pageOrigin, imageBase, assetBase, jpeg, extraHead =
       const list = own ? closet : otherCloset;
       return doc(path, locale, `<main><h1>${path}</h1>
 <div class="grid">${list.slice(0, 20).map((e) => card(e, own)).join('')}</div>
-<template id="more-cards">${list.slice(20).map((e) => card(e, own)).join('')}</template></main>`);
+<template id="more-cards">${list.slice(20).map((e) => card(e, own)).join('')}</template></main>`, `${origin}/member/${member[1]}`);
     }
     // Like Vinted, your own item page renders owner-only buttons (edit, delete, ...).
     const m = path.match(/^\/items\/(\d+)(?:-[^/]*)?$/);
@@ -220,7 +221,7 @@ export function createMock({ pageOrigin, imageBase, assetBase, jpeg, extraHead =
   <button class="v-btn v-warning" data-testid="item-delete-button">Löschen</button>
 </div>`
       : '';
-    return doc(path, locale, `<main><h1>${path}</h1>${ownerControls}<a id="to111" href="/items/111-schwarzes-t-shirt">item 111</a></main>`);
+    return doc(path, locale, `<main><h1>${path}</h1>${ownerControls}<a id="to111" href="/items/111-schwarzes-t-shirt">item 111</a></main>`, m ? `${origin}${path}` : null);
   };
 
   function handle({ method, url, headers, body }) {
@@ -364,7 +365,7 @@ export function createMock({ pageOrigin, imageBase, assetBase, jpeg, extraHead =
       const locale = u.searchParams.get('locale') || 'de-DE';
       const custom = renderPage && renderPage(path, locale);
       if (custom) return { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' }, body: Buffer.from(custom) };
-      return { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' }, body: pageHtml(path, locale) };
+      return { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' }, body: pageHtml(path, locale, u.origin) };
     }
     return { status: 405, headers: {}, body: Buffer.from('') };
   }
