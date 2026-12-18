@@ -1,6 +1,6 @@
 # Relist Button for Vinted
 
-[![Chrome Web Store](https://img.shields.io/chrome-web-store/v/pjppppcemelnhkfaanjaiiocalomcnde?label=Chrome%20Web%20Store&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/relist-button-for-vinted/pjppppcemelnhkfaanjaiiocalomcnde) ![Firefox Add-ons: in review](https://img.shields.io/badge/Firefox_Add--ons-in_review-lightgrey?logo=firefoxbrowser&logoColor=white)
+[![Chrome Web Store](https://img.shields.io/chrome-web-store/v/pjppppcemelnhkfaanjaiiocalomcnde?label=Chrome%20Web%20Store&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/relist-button-for-vinted/pjppppcemelnhkfaanjaiiocalomcnde) [![Firefox Add-ons](https://img.shields.io/amo/v/relist-button-for-vinted?label=Firefox%20Add-ons&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/addon/relist-button-for-vinted/)
 
 A browser extension for **Chrome** and **Firefox** that relists your own Vinted items in one click. It creates a new listing with the same photos and details, then deletes, hides or keeps the original: your choice.
 
@@ -71,7 +71,7 @@ These limits are cautious guesses, not numbers from Vinted. They lower the chanc
 ### From the stores
 
 - **Chrome:** [Relist Button for Vinted in the Chrome Web Store](https://chromewebstore.google.com/detail/relist-button-for-vinted/pjppppcemelnhkfaanjaiiocalomcnde)
-- **Firefox:** in review at addons.mozilla.org.
+- **Firefox** (desktop): [Relist Button for Vinted on Firefox Add-ons](https://addons.mozilla.org/addon/relist-button-for-vinted/)
 
 ### Chrome (and Edge, Brave, Opera, …) from this folder
 
